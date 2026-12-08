@@ -1,1 +1,487 @@
-h
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate 2 Player Game</title>
+<style>
+:root{
+ --bg:#0b1119;--panel:#151f2c;--panel2:#202d3d;
+ --border:#304156;--text:#edf3fa;--muted:#91a2b8;
+ --green:#42d69b;--red:#ff6677;--purple:#aa91ff;
+ --blue:#69b9ff;--yellow:#f6cb68;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{max-width:850px;margin:auto;padding:20px}
+header{text-align:center;padding:24px 0 15px}
+.logo{font-size:12px;letter-spacing:4px;color:var(--green);font-weight:bold}
+h1{font-size:clamp(28px,6vw,43px);margin:12px 0 5px}
+.subtitle{color:var(--muted);font-size:14px}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:20px;margin:15px 0;
+}
+h2{font-size:19px;margin:0 0 15px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+button{
+ border:0;border-radius:10px;padding:13px 17px;
+ font-weight:bold;transition:.15s;
+}
+button:active{transform:scale(.97)}
+.primary{background:var(--green);color:#081710}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.danger{background:#522630;color:#ffb6bf}
+button:disabled{opacity:.35;cursor:not-allowed}
+.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.setup input{
+ width:100%;padding:13px;background:var(--bg);
+ border:1px solid var(--border);border-radius:9px;
+ color:white;margin:7px 0 15px;
+}
+.category-grid{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.category{
+ padding:16px 10px;text-align:center;background:var(--panel2);
+ border:1px solid var(--border);border-radius:12px;
+}
+.category .emoji{font-size:27px;display:block;margin-bottom:8px}
+.category strong{display:block;font-size:14px}
+.category small{color:var(--muted);display:block;margin-top:5px}
+.category.selected{border-color:var(--green);background:#19372f}
+.board{display:flex;gap:5px;margin:18px 0;align-items:center}
+.space{
+ flex:1;min-width:0;height:55px;border-radius:8px;
+ background:var(--panel2);border:1px solid var(--border);
+ display:flex;align-items:center;justify-content:center;
+ font-size:12px;color:var(--muted);position:relative;
+}
+.space.current{border:2px solid var(--green);background:#214536;color:white}
+.space.lose{background:#42232d}
+.space.win{background:#174333}
+.space small{position:absolute;bottom:4px;font-size:9px}
+.position{text-align:center;font-size:13px;color:var(--muted)}
+.card{
+ background:linear-gradient(145deg,#202f42,#172331);
+ border:1px solid var(--border);border-radius:17px;
+ padding:25px 20px;text-align:center;margin:15px 0;
+}
+.card-category{
+ font-size:12px;text-transform:uppercase;letter-spacing:2px;
+ font-weight:bold;color:var(--green);margin-bottom:17px;
+}
+.question{font-size:clamp(20px,4vw,27px);line-height:1.4;font-weight:bold}
+.hint{font-size:13px;color:var(--muted);margin-top:14px}
+.answer-box{
+ background:var(--bg);border:1px solid var(--border);
+ border-radius:12px;padding:15px;margin:10px 0;text-align:left;
+}
+.answer-box label{font-size:12px;color:var(--muted);display:block;margin-bottom:8px}
+.answer-box input{
+ width:100%;background:var(--panel);border:1px solid var(--border);
+ border-radius:8px;padding:12px;color:white;
+}
+.answer-box input:focus{outline:1px solid var(--green)}
+.status{text-align:center;padding:12px;font-weight:bold;border-radius:9px;margin:12px 0}
+.success{background:#173d30;color:var(--green)}
+.failure{background:#48232c;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel2);padding:13px 5px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:24px}
+.stat span{font-size:11px;color:var(--muted)}
+.instructions p{font-size:14px;line-height:1.6;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:480px){
+ .container{padding:12px}
+ .panel{padding:15px}
+ .space{height:47px;font-size:10px}
+ .space small{font-size:8px}
+ .board{gap:3px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="logo">A GAME FOR TWO</div>
+ <h1>ULTIMATE 2 PLAYER</h1>
+ <div class="subtitle">Hur synkade är ni egentligen?</div>
+</header>
+<!-- START -->
+<section id="startScreen">
+ <div class="panel setup">
+  <h2>Välkomna till spelet!</h2>
+  <p class="muted small">Skriv in era namn för att börja.</p>
+  <label>Spelare 1</label>
+  <input id="name1" value="Spelare 1" maxlength="20">
+  <label>Spelare 2</label>
+  <input id="name2" value="Spelare 2" maxlength="20">
+  <button class="primary full" onclick="startGame()">STARTA SPELET →</button>
+ </div>
+ <div class="panel instructions">
+  <h2>Så fungerar spelet</h2>
+  <p>Ni spelar tillsammans mot spelet. Målet är att nå vinstsidan genom att visa hur väl ni känner varandra och tänker lika.</p>
+  <p>Varje omgång innehåller en minispelsutmaning. Klarar ni den går ni ett steg mot vinst. Misslyckas ni går ni ett steg mot förlust.</p>
+  <p>Ni börjar i mitten av spelplanen. Nå vinstsidan och klara den sista utmaningen för att vinna!</p>
+ </div>
+</section>
+<!-- GAME -->
+<section id="gameScreen" class="hidden">
+ <div class="panel">
+  <div class="row" style="align-items:center">
+   <div><h2 style="margin:0">Spelplan</h2>
+    <div class="small muted" id="playerNames"></div>
+   </div>
+   <div style="text-align:right">
+    <div class="small muted">Omgång</div>
+    <strong id="roundNumber">1</strong>
+   </div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="position" id="positionText"></div>
+ </div>
+ <div class="panel" id="categoryPanel">
+  <h2>Välj kategori</h2>
+  <p class="muted small">Välj vilken typ av utmaning ni vill testa.</p>
+  <div class="category-grid">
+   <button class="category" onclick="drawCard('challenge')">
+    <span class="emoji">🎯</span>
+    <strong>UTMANING</strong>
+    <small>Gör något tillsammans</small>
+   </button>
+   <button class="category" onclick="drawCard('blank')">
+    <span class="emoji">✍️</span>
+    <strong>FYLL I LUCKAN</strong>
+    <small>Kom på samma svar</small>
+   </button>
+   <button class="category" onclick="drawCard('word')">
+    <span class="emoji">💭</span>
+    <strong>GEMENSAMT ORD</strong>
+    <small>Tänk lika</small>
+   </button>
+   <button class="category" onclick="drawCard('number')">
+    <span class="emoji">🔢</span>
+    <strong>LÄGSTA TALET</strong>
+    <small>Jämför era svar</small>
+   </button>
+  </div>
+ </div>
+ <div id="playPanel" class="hidden">
+  <div class="panel">
+   <div class="row" style="align-items:center">
+    <h2 id="categoryTitle" style="margin:0"></h2>
+    <div style;text-align:right>
+     <span class="small muted" id="cardCounter"></span>
+    </div>
+   </div>
+   <div class="card">
+    <div class="card-category" id="cardLabel"></div>
+    <div class="question" id="question"></div>
+    <div class="hint" id="hint"></div>
+   </div>
+   <div id="answerArea"></div>
+   <div id="resultArea"></div>
+   <div id="manualButtons" class="hidden">
+    <p class="muted small" style="text-align:center">Lyckades ni med utmaningen?</p>
+    <div class="row">
+     <button class="primary" onclick="finishRound(true)">✓ Vi klarade det!</button>
+     <button class="danger" onclick="finishRound(false)">✕ Vi misslyckades</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="stats">
+   <div class="stat"><strong id="wins">0</strong><span>LYCKADE</span></div>
+   <div class="stat"><strong id="losses">0</strong><span>MISSLYCKADE</span></div>
+   <div class="stat"><strong id="streak">0</strong><span>VINSTSVIT</span></div>
+  </div>
+ </div>
+ <div class="row">
+  <button class="secondary" onclick="showRules()">? Regler</button>
+  <button class="secondary" onclick="restartConfirm()">↻ Börja om</button>
+ </div>
+</section>
+<!-- END -->
+<section id="endScreen" class="hidden">
+ <div class="panel" style="text-align:center;padding:35px 20px">
+  <div style="font-size:55px" id="endEmoji">🏆</div>
+  <h1 id="endTitle">NI VANN!</h1>
+  <p class="muted" id="endText"></p>
+  <div class="stats">
+   <div class="stat"><strong id="finalWins">0</strong><span>LYCKADE</span></div>
+   <div class="stat"><strong id="finalLosses">0</strong><span>MISSLYCKADE</span></div>
+   <div class="stat"><strong id="finalRounds">0</strong><span>OMGÅNGAR</span></div>
+  </div>
+  <br>
+  <button class="primary full" onclick="restartGame()">SPELA IGEN</button>
+ </div>
+</section>
+<footer>ULTIMATE 2 PLAYER · SVENSK SPELVERSION</footer>
+</div>
+<script>
+const cards={
+ challenge:[
+  ["Stå på ett ben samtidigt i 20 sekunder.","Båda måste klara hela tiden."],
+  ["Gör exakt samma dansrörelse samtidigt.","Ni får inte prata under försöket."],
+  ["Räkna från 1 till 20 tillsammans. Bara en person får säga varje tal.","Om ni pratar samtidigt börjar ni om."],
+  ["Blunda och peka samtidigt mot norr.","Ni får inte kommunicera."],
+  ["Försök klappa händerna exakt samtidigt fem gånger.",""],
+  ["Nämn fem huvudstäder på 20 sekunder tillsammans.",""],
+  ["Rita ett hjärta samtidigt utan att titta på varandras papper.",""],
+  ["Räkna till 10 tillsammans utan att bestämma vem som säger vilket tal.","Om ni säger samma tal samtidigt börjar ni om."],
+  ["Gör en high-five med ögonen stängda.",""],
+  ["Försök säga alfabetet tillsammans i exakt samma takt.",""],
+  ["Gör samma ansiktsuttryck samtidigt.",""],
+  ["Hitta tre saker i rummet som har samma färg på 15 sekunder.",""]
+ ],
+ blank:[
+  ["En perfekt helg börjar med ______.",""],
+  ["Det bästa snacksen är ______.",""],
+  ["Om jag fick resa vart som helst skulle jag åka till ______.",""],
+  ["Den bästa årstiden är ______.",""],
+  ["En riktigt bra film innehåller alltid ______.",""],
+  ["Det första jag gör på morgonen är ______.",""],
+  ["Den ultimata semestern innebär ______.",""],
+  ["Det bästa sättet att spendera en ledig dag är ______.",""],
+  ["En maträtt jag aldrig tröttnar på är ______.",""],
+  ["Det mest romantiska man kan göra är ______.",""],
+  ["Om jag vann en miljon skulle jag först köpa ______.",""],
+  ["Det värsta med måndagar är ______.",""],
+  ["En egenskap jag uppskattar hos andra är ______.",""],
+  ["Det bästa med sommaren är ______.",""]
+ ],
+ word:[
+  ["Säg det första ordet du tänker på när du hör: SOMMAR.",""],
+  ["Vilket ord förknippar ni med semester?",""],
+  ["Vad tänker ni på när ni hör: ROMANTIK?",""],
+  ["Vilket djur tänker ni på först?",""],
+  ["Vilket land tänker ni på när ni hör: PASTA?",""],
+  ["Vilket ord förknippar ni med lyx?",""],
+  ["Vad tänker ni på när ni hör: FRAMTID?",""],
+  ["Vilken färg tänker ni på först?",""],
+  ["Vilket yrke tänker ni på när ni hör: HJÄLP?",""],
+  ["Vilket ord förknippar ni med barndom?",""],
+  ["Vad tänker ni på när ni hör: FREDAG?",""],
+  ["Vilken stad tänker ni på först?",""],
+  ["Vilket ord förknippar ni med pengar?",""],
+  ["Vad tänker ni på när ni hör: ÄVENTYR?",""]
+ ],
+ number:[
+  ["Hur många länder tror ni att ni tillsammans har besökt?","Skriv ett tal var. Skillnaden får vara högst 2."],
+  ["Hur många timmar i veckan spenderar ni på mobilen?","Skillnaden får vara högst 3."],
+  ["Hur många filmer har ni sett tillsammans?","Gissa samma antal, med högst 5 i skillnad."],
+  ["Hur många minuter tar det att göra er redo på morgonen?","Skillnaden får vara högst 5."],
+  ["Hur många restauranger har ni besökt tillsammans?","Skillnaden får vara högst 3."],
+  ["Hur många år tror ni att ni kommer att bo kvar där ni bor?","Skillnaden får vara högst 2."],
+  ["Hur många koppar kaffe dricker ni på en vanlig dag?","Skillnaden får vara högst 1."],
+  ["Hur många gånger har ni flyttat i livet?","Skillnaden får vara högst 1."],
+  ["Hur många timmar sover ni i genomsnitt per natt?","Skillnaden får vara högst 1."],
+  ["Hur många procent av era gemensamma beslut tycker ni att ni är överens om?","Skillnaden får vara högst 10."],
+  ["Hur många dagar skulle ni klara er utan internet?","Skillnaden får vara högst 2."],
+  ["Hur många år skulle ni vilja resa runt i världen?","Skillnaden får vara högst 1."]
+ ]
+};
+const names={
+ challenge:"UTMANING",
+ blank:"FYLL I LUCKAN",
+ word:"GEMENSAMT ORD",
+ number:"LÄGSTA TALET"
+};
+const emojis={
+ challenge:"🎯",blank:"✍️",word:"💭",number:"🔢"
+};
+let state={};
+let currentCard=null;
+let currentType="";
+let used={challenge:[],blank:[],word:[],number:[]};
+function startGame(){
+ const a=document.getElementById("name1").value.trim()||"Spelare 1";
+ const b=document.getElementById("name2").value.trim()||"Spelare 2";
+ state={
+  names:[a,b],position:0,round:0,wins:0,
+  losses:0,streak:0
+ };
+ used={challenge:[],blank:[],word:[],number:[]};
+ document.getElementById("startScreen").classList.add("hidden");
+ document.getElementById("gameScreen").classList.remove("hidden");
+ document.getElementById("endScreen").classList.add("hidden");
+ document.getElementById("playerNames").textContent=a+" & "+b;
+ update();
+}
+function update(){
+ const board=document.getElementById("board");
+ board.innerHTML="";
+ const labels=["FÖRLUST","−2","−1","START","+1","+2","VINST"];
+ for(let i=0;i<7;i++){
+  const el=document.createElement("div");
+  el.className="space";
+  if(i===0)el.classList.add("lose");
+  if(i===6)el.classList.add("win");
+  if(i===state.position+3)el.classList.add("current");
+  el.textContent=i===state.position+3?"●":labels[i];
+  board.appendChild(el);
+ }
+ document.getElementById("positionText").textContent=
+  state.position<0?"Ni närmar er förlustsidan!":
+  state.position>0?"Ni närmar er vinstsidan!":"Ni är på startpositionen.";
+ document.getElementById("roundNumber").textContent=state.round+1;
+ document.getElementById("wins").textContent=state.wins;
+ document.getElementById("losses").textContent=state.losses;
+ document.getElementById("streak").textContent=state.streak;
+}
+function drawCard(type){
+ currentType=type;
+ const pool=cards[type];
+ if(used[type].length===pool.length)used[type]=[];
+ let available=pool.map((_,i)=>i).filter(i=>!used[type].includes(i));
+ let index=available[Math.floor(Math.random()*available.length)];
+ used[type].push(index);
+ currentCard=pool[index];
+ document.getElementById("categoryPanel").classList.add("hidden");
+ document.getElementById("playPanel").classList.remove("hidden");
+ document.getElementById("categoryTitle").textContent=names[type];
+ document.getElementById("cardLabel").textContent=emojis[type]+" "+names[type];
+ document.getElementById("question").textContent=currentCard[0];
+ document.getElementById("hint").textContent=currentCard[1]||"";
+ document.getElementById("cardCounter").textContent="Kort "+(used[type].length);
+ document.getElementById("resultArea").innerHTML="";
+ document.getElementById("manualButtons").classList.add("hidden");
+ if(type==="challenge"){
+  document.getElementById("answerArea").innerHTML="";
+  document.getElementById("manualButtons").classList.remove("hidden");
+ }else{
+  showAnswers();
+ }
+}
+function showAnswers(){
+ const area=document.getElementById("answerArea");
+ area.innerHTML=`
+ <div class="answer-box">
+  <label>${escapeHTML(state.names[0])} – Svar</label>
+  <input id="answer1" placeholder="Skriv ert svar..." autocomplete="off">
+ </div>
+ <div class="answer-box">
+  <label>${escapeHTML(state.names[1])} – Svar</label>
+  <input id="answer2" placeholder="Skriv ert svar..." autocomplete="off">
+ </div>
+ <button class="primary full" onclick="checkAnswers()">JÄMFÖR SVAREN</button>`;
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function checkAnswers(){
+ const a=document.getElementById("answer1").value.trim();
+ const b=document.getElementById("answer2").value.trim();
+ if(!a||!b){alert("Båda spelarna måste svara!");return;}
+ let success=false;
+ if(currentType==="blank"||currentType==="word"){
+  success=normalize(a)===normalize(b);
+ }else{
+  const x=Number(a.replace(",","."));
+  const y=Number(b.replace(",","."));
+  if(!Number.isFinite(x)||!Number.isFinite(y)){
+   alert("Skriv in två giltiga tal.");return;
+  }
+  let match=currentCard[1].match(/högst (\d+)/i);
+  let limit=match?Number(match[1]):2;
+  success=Math.abs(x-y)<=limit;
+ }
+ const result=document.getElementById("resultArea");
+ result.innerHTML=`
+ <div class="answer-box">
+  <label>${escapeHTML(state.names[0])}</label>
+  <strong>${escapeHTML(a)}</strong>
+  <hr style="border-color:var(--border);margin:12px 0">
+  <label>${escapeHTML(state.names[1])}</label>
+  <strong>${escapeHTML(b)}</strong>
+ </div>
+ <div class="status ${success?"success":"failure"}">
+  ${success?"🎉 NI ÄR SYNKADE!":"😅 INTE RIKTIGT SAMMA TÄNKT!"}
+ </div>
+ <button class="${success?"primary":"danger"} full" onclick="finishRound(${success})">
+  FORTSÄTT →
+ </button>`;
+ document.getElementById("answerArea").innerHTML="";
+}
+function normalize(s){
+ return s.toLowerCase().trim().replace(/[.,!?;:]/g,"")
+ .replace(/\s+/g," ");
+}
+function finishRound(success){
+ state.round++;
+ if(success){
+  state.wins++;
+  state.streak++;
+  state.position++;
+ }else{
+  state.losses++;
+  state.streak=0;
+  state.position--;
+ }
+ update();
+ document.getElementById("playPanel").classList.add("hidden");
+ document.getElementById("categoryPanel").classList.remove("hidden");
+ if(state.position>=3){
+  showFinalChallenge();
+ }else if(state.position<=-3){
+  endGame(false);
+ }
+}
+function showFinalChallenge(){
+ document.getElementById("categoryPanel").classList.add("hidden");
+ document.getElementById("playPanel").classList.remove("hidden");
+ document.getElementById("categoryTitle").textContent="🏆 FINALUTMANING";
+ document.getElementById("cardLabel").textContent="SISTA TESTET";
+ document.getElementById("question").textContent=
+ "Titta på varandra i 10 sekunder. Utan att prata ska ni samtidigt säga ett ord som beskriver er relation.";
+ document.getElementById("hint").textContent=
+ "Säger ni samma ord har ni vunnit spelet!";
+ document.getElementById("answerArea").innerHTML="";
+ document.getElementById("resultArea").innerHTML="";
+ document.getElementById("manualButtons").classList.remove("hidden");
+ document.querySelector("#manualButtons .primary").onclick=()=>endGame(true);
+ document.querySelector("#manualButtons .danger").onclick=()=>endGame(false);
+}
+function endGame(won){
+ document.getElementById("gameScreen").classList.add("hidden");
+ document.getElementById("endScreen").classList.remove("hidden");
+ document.getElementById("endEmoji").textContent=won?"🏆":"💔";
+ document.getElementById("endTitle").textContent=won?"NI VANN!":"SPELET ÄR SLUT!";
+ document.getElementById("endText").textContent=won?
+  state.names.join(" och ")+" är ett riktigt bra team! Ni klarade alla utmaningar.":
+  "Den här gången nådde ni förlustsidan. Dags att försöka igen!";
+ document.getElementById("finalWins").textContent=state.wins;
+ document.getElementById("finalLosses").textContent=state.losses;
+ document.getElementById("finalRounds").textContent=state.round;
+}
+function restartConfirm(){
+ if(confirm("Vill ni börja om spelet? Alla resultat nollställs."))restartGame();
+}
+function restartGame(){
+ document.getElementById("endScreen").classList.add("hidden");
+ document.getElementById("gameScreen").classList.add("hidden");
+ document.getElementById("startScreen").classList.remove("hidden");
+ document.getElementById("playPanel").classList.add("hidden");
+ document.getElementById("categoryPanel").classList.remove("hidden");
+ document.querySelector("#manualButtons .primary").onclick=()=>finishRound(true);
+ document.querySelector("#manualButtons .danger").onclick=()=>finishRound(false);
+}
+function showRules(){
+ alert("REGLER\n\n1. Välj en kategori.\n2. Läs upp utmaningen.\n3. Båda svarar eller genomför uppgiften.\n4. Lyckas ni går ni ett steg mot vinst.\n5. Misslyckas ni går ni ett steg mot förlust.\n6. Nå vinstsidan och klara finalutmaningen!\n\nFyll i luckan och Gemensamt ord kräver identiska svar. Lägsta talet tillåter en liten skillnad enligt kortet.");
+}
+</script>
+</body>
+</html>
